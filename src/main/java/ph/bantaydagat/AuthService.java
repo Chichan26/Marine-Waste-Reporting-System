@@ -1,21 +1,18 @@
-// FILE 17 of 28: src/main/java/ph/bantaydagat/AuthService.java
-// [F17-B01] Package and dependencies
 package ph.bantaydagat;
 
-import java.io.IOException; // [F17-B01] Registration may fail to save
-import java.util.Locale; // [F17-B01] Consistent case-insensitive usernames
-import java.util.Optional; // [F17-B01] A login may have no matching account
+import java.io.IOException;
+import java.util.Locale;
+import java.util.Optional;
 
+// Handles citizen registration and user sign-in
 public final class AuthService {
-    // [F17-B02] Shared account store
     private final IncidentManager manager;
 
-    // [F17-B03] Connect authentication to the incident store
     public AuthService(IncidentManager manager) {
         this.manager = manager;
     }
 
-    // [F17-B04] Register a citizen account
+    // Validates credentials and saves a new citizen account
     public CitizenUser register(String username, String password) throws IOException {
         String name = normalize(username);
         if (!name.matches("[a-z0-9_]{3,24}")) {
@@ -28,23 +25,20 @@ public final class AuthService {
             throw new IllegalArgumentException("That username is already taken.");
         }
         CitizenUser citizen = new CitizenUser(name, password);
-        manager.addUser(citizen); // [F17-B04] Registration persists before reporting success
+        manager.addUser(citizen);
         return citizen;
     }
 
-    // [F17-B05] Verify credentials and return the actual account subclass
+    // Checks username and password, returning the matching account if valid
     public Optional<User> login(String username, String password) {
         return findUser(normalize(username)).filter(user -> user.matchesPassword(password));
     }
 
-    // [F17-B06] Look up a normalized username
     private Optional<User> findUser(String name) {
         return manager.getUsers().stream().filter(user -> user.getUsername().equals(name)).findFirst();
     }
 
-    // [F17-B07] Trim and normalize the username
     private String normalize(String username) {
         return username == null ? "" : username.strip().toLowerCase(Locale.ROOT);
     }
 }
-

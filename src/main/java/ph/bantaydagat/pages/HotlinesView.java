@@ -1,29 +1,27 @@
-// FILE 26 of 28: src/main/java/ph/bantaydagat/pages/HotlinesView.java
-// [F26-B01] Package and dependencies
 package ph.bantaydagat.pages;
 
-import java.util.function.Consumer; // [F26-B01] Open official source pages
-import javafx.animation.PauseTransition; // [F26-B01] Reset "Copied!" confirmation
-import javafx.geometry.Pos; // [F26-B01] Align card footer actions
-import javafx.scene.control.Button; // [F26-B01] One-click copy number action
-import javafx.scene.control.Hyperlink; // [F26-B01] Official source link
-import javafx.scene.control.Label; // [F26-B01] Service and phone labels
-import javafx.scene.control.ScrollPane; // [F26-B01] Small windows
-import javafx.scene.input.Clipboard; // [F26-B01] Copy phone number
-import javafx.scene.input.ClipboardContent; // [F26-B01] Clipboard payload
-import javafx.scene.layout.FlowPane; // [F26-B01] Wrapping card grid
-import javafx.scene.layout.HBox; // [F26-B01] Card action row
-import javafx.scene.layout.Priority; // [F26-B01] Push actions to edges
-import javafx.scene.layout.Region; // [F26-B01] Flexible spacer
-import javafx.scene.layout.VBox; // [F26-B01] Page layout
-import javafx.util.Duration; // [F26-B01] Feedback timeout
+import java.util.function.Consumer;
+import javafx.animation.PauseTransition;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import ph.bantaydagat.HotlinesDirectory;
 import ph.bantaydagat.shared.Icons;
 import ph.bantaydagat.shared.Motion;
 import ph.bantaydagat.shared.ViewSupport;
 
+// Displays official emergency and marine response hotline cards
 public final class HotlinesView extends ScrollPane {
-    // [F26-B02] Display the directory and a note about emergency dispatch
     public HotlinesView(HotlinesDirectory directory, Consumer<String> openSource) {
         VBox page = ViewSupport.page(ViewSupport.header("Emergency hotlines",
                         "Official contacts for marine pollution, rescue and local response."),
@@ -34,7 +32,6 @@ public final class HotlinesView extends ScrollPane {
         getStyleClass().add("transparent-scroll");
     }
 
-    // [F26-B03] Create a card for each stored contact
     private FlowPane createGrid(HotlinesDirectory directory, Consumer<String> openSource) {
         FlowPane grid = new FlowPane(16, 16);
         for (HotlinesDirectory.Hotline hotline : directory.getHotlines()) {
@@ -59,12 +56,13 @@ public final class HotlinesView extends ScrollPane {
             if (emergency) {
                 card.getStyleClass().add("hotline-emergency");
             }
-            Motion.hoverLift(card); // [F26-B03] Gentle lift on hover
+            Motion.hoverLift(card);
             grid.getChildren().add(card);
         }
         return grid;
     }
 
+    // Copies the hotline number to the clipboard and briefly shows "Copied"
     private Button copyButton(String phoneNumber) {
         Button copy = ViewSupport.ghostButton("Copy");
         copy.getStyleClass().add("btn-sm");

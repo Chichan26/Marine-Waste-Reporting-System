@@ -1,24 +1,22 @@
-// FILE 22 of 28: src/main/java/ph/bantaydagat/pages/ReportFormView.java
-// [F22-B01] Package and dependencies
 package ph.bantaydagat.pages;
 
-import java.io.IOException; // [F22-B01] Handle copy and save errors
-import java.nio.file.Files; // [F22-B01] Verify previewable local file
-import java.nio.file.Path; // [F22-B01] Selected file stays local until submission
-import javafx.geometry.Pos; // [F22-B01] Align the submit row and center form
-import javafx.scene.Node; // [F22-B01] Grow fields evenly
-import javafx.scene.control.Button; // [F22-B01] Form actions
-import javafx.scene.control.ComboBox; // [F22-B01] Category and severity controls
-import javafx.scene.control.Label; // [F22-B01] Form labels and feedback
-import javafx.scene.control.ScrollPane; // [F22-B01] Keep the form usable in a small window
-import javafx.scene.control.TextArea; // [F22-B01] Incident description
-import javafx.scene.control.TextField; // [F22-B01] Latitude and longitude
-import javafx.scene.image.Image; // [F22-B01] Live photo preview
-import javafx.scene.image.ImageView; // [F22-B01] Display photo preview
-import javafx.scene.layout.HBox; // [F22-B01] Paired fields and attachment row
-import javafx.scene.layout.Priority; // [F22-B01] Stretch fields
-import javafx.scene.layout.StackPane; // [F22-B01] Center the form in wide windows
-import javafx.scene.layout.VBox; // [F22-B01] Form layout
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import ph.bantaydagat.IncidentManager;
 import ph.bantaydagat.InvalidReportException;
 import ph.bantaydagat.Location;
@@ -29,13 +27,12 @@ import ph.bantaydagat.shared.Icons;
 import ph.bantaydagat.shared.Motion;
 import ph.bantaydagat.shared.ViewSupport;
 
+// Form for submitting a new marine waste report (signed-in or anonymous)
 public final class ReportFormView extends ScrollPane {
-    // [F22-B02] Session and services
     private final IncidentManager manager;
     private final String reporterId;
     private final Runnable onSaved;
 
-    // [F22-B03] Form fields and optional attachment
     private final ComboBox<WasteCategory> category = new ComboBox<>();
     private final ComboBox<Severity> severity = new ComboBox<>();
     private final TextArea description = new TextArea();
@@ -48,10 +45,9 @@ public final class ReportFormView extends ScrollPane {
     private final VBox feedback = new VBox();
     private Path attachment;
 
-    // [F22-B04] Wire the form to the current session
     public ReportFormView(IncidentManager manager, String reporterId, Runnable onSaved) {
         this.manager = manager;
-        this.reporterId = reporterId; // [F22-B04] Null means anonymous
+        this.reporterId = reporterId;
         this.onSaved = onSaved;
         configureFields();
         setFitToWidth(true);
@@ -62,7 +58,6 @@ public final class ReportFormView extends ScrollPane {
         setContent(wrapper);
     }
 
-    // [F22-B05] Load the enums and configure the description field
     private void configureFields() {
         category.getItems().setAll(WasteCategory.values());
         severity.getItems().setAll(Severity.values());
@@ -81,7 +76,7 @@ public final class ReportFormView extends ScrollPane {
         });
     }
 
-    // [F22-B06] Lay out the reporting fields in numbered step cards
+    // Builds the three-step report form cards
     private VBox createForm() {
         String privacy = reporterId == null
                 ? "You are reporting anonymously. Keep names and identifying details out of the text and"
@@ -99,7 +94,7 @@ public final class ReportFormView extends ScrollPane {
         VBox evidence = ViewSupport.card(ViewSupport.sectionStep(3, "Evidence (optional)"),
                 createAttachmentRow(), previewBox);
         Button submit = ViewSupport.primaryButton("Submit report");
-        submit.setOnAction(event -> submit()); // [F22-B06] Connect the button to the submission logic
+        submit.setOnAction(event -> submit());
         HBox actions = new HBox(submit);
         actions.setAlignment(Pos.CENTER_RIGHT);
         VBox page = ViewSupport.page(ViewSupport.header("Report marine waste",
@@ -109,7 +104,6 @@ public final class ReportFormView extends ScrollPane {
         return page;
     }
 
-    // [F22-B07] Two fields side by side that share the width
     private HBox row(Node left, Node right) {
         HBox.setHgrow(left, Priority.ALWAYS);
         HBox.setHgrow(right, Priority.ALWAYS);
@@ -118,7 +112,6 @@ public final class ReportFormView extends ScrollPane {
         return box;
     }
 
-    // [F22-B08] Choose or remove an optional attachment with live image preview
     private HBox createAttachmentRow() {
         Button choose = new Button("Choose photo or video");
         choose.setGraphic(Icons.of(Icons.PAPERCLIP, 14, "icon-primary"));
@@ -151,7 +144,7 @@ public final class ReportFormView extends ScrollPane {
         }
     }
 
-    // [F22-B09] Submit through IncidentManager and refresh history
+    // Validates and saves the report, then resets the form and scrolls to the banner
     private void submit() {
         try {
             Location location = parseLocation();
@@ -160,15 +153,14 @@ public final class ReportFormView extends ScrollPane {
             clearForm();
             feedback.getChildren().setAll(ViewSupport.banner("success", "Thank you! Your report was submitted."
                     + "  Reference: #" + report.getReportID().substring(0, 8)));
-            setVvalue(0); // [F22-B09] Scroll up so the confirmation is visible
-            onSaved.run(); // [F22-B09] Refresh views after the save succeeds
+            setVvalue(0);
+            onSaved.run();
         } catch (InvalidReportException | IOException e) {
             feedback.getChildren().setAll(ViewSupport.banner("danger", e.getMessage()));
             setVvalue(0);
         }
     }
 
-    // [F22-B10] Parse coordinates; the model enforces the ranges
     private Location parseLocation() throws InvalidReportException {
         try {
             return new Location(Double.parseDouble(latitude.getText().strip()),
@@ -178,7 +170,6 @@ public final class ReportFormView extends ScrollPane {
         }
     }
 
-    // [F22-B11] Reset inputs after submission
     private void clearForm() {
         category.getSelectionModel().clearSelection();
         severity.getSelectionModel().clearSelection();
@@ -188,7 +179,6 @@ public final class ReportFormView extends ScrollPane {
         clearAttachment();
     }
 
-    // [F22-B12] Drop the local selection without changing any original file
     private void clearAttachment() {
         attachment = null;
         attachmentName.setText("No file selected");

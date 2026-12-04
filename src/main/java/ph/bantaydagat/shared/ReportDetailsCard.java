@@ -1,35 +1,32 @@
-// FILE: src/main/java/ph/bantaydagat/shared/ReportDetailsCard.java
-// [F29-B01] Package and dependencies
 package ph.bantaydagat.shared;
 
-import java.nio.file.Files; // [F29-B01] Check that a preview file exists
-import java.nio.file.Path; // [F29-B01] Stored evidence location
-import javafx.geometry.Insets; // [F29-B01] Card padding
-import javafx.geometry.Pos; // [F29-B01] Align stepper nodes
-import javafx.scene.Node; // [F29-B01] Generic rows
-import javafx.scene.control.Label; // [F29-B01] Keys, values and headings
-import javafx.scene.control.ScrollPane; // [F29-B01] Long reports stay readable
-import javafx.scene.control.Separator; // [F29-B01] Subtle section dividers
-import javafx.scene.image.Image; // [F29-B01] Inline photo preview
-import javafx.scene.image.ImageView; // [F29-B01] Display the preview
-import javafx.scene.layout.ColumnConstraints; // [F29-B01] Key column width
-import javafx.scene.layout.FlowPane; // [F29-B01] Wrap thumbnails
-import javafx.scene.layout.GridPane; // [F29-B01] Key/value metadata grid
-import javafx.scene.layout.HBox; // [F29-B01] Badge row and stepper
-import javafx.scene.layout.Priority; // [F29-B01] Expand stepper connectors
-import javafx.scene.layout.Region; // [F29-B01] Stepper dots and lines
-import javafx.scene.layout.VBox; // [F29-B01] Card content
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import ph.bantaydagat.IncidentManager;
 import ph.bantaydagat.Report;
 import ph.bantaydagat.ResolutionLog;
 import ph.bantaydagat.Status;
 
+// Scrollable detail panel displaying a report's status, metadata, description, and photos
 public final class ReportDetailsCard extends ScrollPane {
-    // [F29-B02] Used to resolve stored attachment paths for previews
     private final IncidentManager manager;
     private final VBox content = new VBox(16);
 
-    // [F29-B03] Build an empty card
     public ReportDetailsCard(IncidentManager manager) {
         this.manager = manager;
         content.setPadding(new Insets(20));
@@ -40,7 +37,7 @@ public final class ReportDetailsCard extends ScrollPane {
         show(null);
     }
 
-    // [F29-B04] Replace the card content with the selected report
+    // Populates the card with the selected report, or shows an empty state if null
     public void show(Report report) {
         content.getChildren().clear();
         if (report == null) {
@@ -68,7 +65,7 @@ public final class ReportDetailsCard extends ScrollPane {
         }
     }
 
-    // [F29-B04] Four-stage visual progress indicator for the incident lifecycle
+    // Four-step visual progress bar for the incident lifecycle
     private HBox workflowStepper(Status current) {
         Status[] stages = Status.values();
         int currentIndex = current.ordinal();
@@ -104,7 +101,6 @@ public final class ReportDetailsCard extends ScrollPane {
         return bar;
     }
 
-    // [F29-B05] Category, time, location and reporter
     private GridPane metadata(Report report) {
         GridPane grid = new GridPane();
         grid.setHgap(16);
@@ -120,14 +116,12 @@ public final class ReportDetailsCard extends ScrollPane {
         return grid;
     }
 
-    // [F29-B06] One key/value row
     private void addRow(GridPane grid, int row, String key, String value) {
         Label valueLabel = ViewSupport.styled(new Label(value), "detail-value");
         valueLabel.setWrapText(true);
         grid.addRow(row, ViewSupport.styled(new Label(key), "detail-key"), valueLabel);
     }
 
-    // [F29-B07] Free-text description in a subtle surface container
     private VBox description(Report report) {
         Label text = new Label(report.getDescription() == null || report.getDescription().isBlank()
                 ? "No description provided." : report.getDescription());
@@ -137,7 +131,6 @@ public final class ReportDetailsCard extends ScrollPane {
         return section("Description", box);
     }
 
-    // [F29-B08] Cleanup notes and before/after photos
     private VBox resolution(ResolutionLog log) {
         Label when = ViewSupport.styled(new Label("Resolved " + ViewSupport.DATE.format(log.resolvedAt())), "muted");
         Label notes = new Label(log.notes());
@@ -158,14 +151,13 @@ public final class ReportDetailsCard extends ScrollPane {
         return box;
     }
 
-    // [F29-B09] Heading followed by its content
     private VBox section(String title, Node... children) {
         VBox box = new VBox(8, ViewSupport.sectionTitle(title));
         box.getChildren().addAll(children);
         return box;
     }
 
-    // [F29-B10] Inline image preview, or the file name for videos and missing files
+    // Shows an inline image preview, or falls back to the filename for videos/missing files
     private VBox thumbnail(String caption, String storedPath) {
         VBox box = new VBox(6, ViewSupport.styled(new Label(caption.toUpperCase()), "field-label"));
         box.getStyleClass().add("thumbnail");

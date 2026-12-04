@@ -1,4 +1,3 @@
-// FILE: src/main/java/ph/bantaydagat/shared/Icons.java
 package ph.bantaydagat.shared;
 
 import javafx.scene.layout.Region;

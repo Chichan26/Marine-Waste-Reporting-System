@@ -1,37 +1,30 @@
-// FILE 29 of 29: src/main/java/ph/bantaydagat/shared/Motion.java
-// [F29-B01] Package and dependencies
 package ph.bantaydagat.shared;
 
-import java.util.List; // [F29-B01] Staggered groups
-import java.util.function.LongFunction; // [F29-B01] Format animated numbers
-import javafx.animation.Animation; // [F29-B01] Looping wave animation
-import javafx.animation.FadeTransition; // [F29-B01] Opacity changes
-import javafx.animation.Interpolator; // [F29-B01] Easing curves
-import javafx.animation.KeyFrame; // [F29-B01] Count-up frames
-import javafx.animation.KeyValue; // [F29-B01] Count-up target
-import javafx.animation.ParallelTransition; // [F29-B01] Fade and slide together
-import javafx.animation.ScaleTransition; // [F29-B01] Button press feedback
-import javafx.animation.Timeline; // [F29-B01] Count-up and shake
-import javafx.animation.TranslateTransition; // [F29-B01] Slides, lifts and waves
-import javafx.beans.property.SimpleLongProperty; // [F29-B01] Animated counter value
-import javafx.scene.Node; // [F29-B01] Anything can be animated
-import javafx.scene.control.Label; // [F29-B01] KPI numbers
-import javafx.scene.layout.Pane; // [F29-B01] Wave layer
-import javafx.scene.shape.ClosePath; // [F29-B01] Wave shape
-import javafx.scene.shape.CubicCurveTo; // [F29-B01] Wave shape
-import javafx.scene.shape.LineTo; // [F29-B01] Wave shape
-import javafx.scene.shape.MoveTo; // [F29-B01] Wave shape
-import javafx.scene.shape.Path; // [F29-B01] Wave shape
-import javafx.scene.shape.Rectangle; // [F29-B01] Clip the wave layer
-import javafx.util.Duration; // [F29-B01] Timing tokens
+import java.util.List;
+import java.util.function.LongFunction;
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
+import javafx.beans.property.SimpleLongProperty;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
+import javafx.scene.shape.ClosePath;
+import javafx.scene.shape.CubicCurveTo;
+import javafx.scene.shape.LineTo;
+import javafx.scene.shape.MoveTo;
+import javafx.scene.shape.Path;
+import javafx.scene.shape.Rectangle;
+import javafx.util.Duration;
 
-/**
- * Motion tokens and reusable animations for the Ocean design system.
- * All motion is subtle (150-300 ms, ease-out) except the ambient login waves.
- * Start the app with -Dbantaydagat.motion=off to disable every animation (reduced motion).
- */
+// Reusable UI animations; pass -Dbantaydagat.motion=off to disable animations
 public final class Motion {
-    // [F29-B02] Motion tokens (mirrored in design/design-tokens.json -> primitive.motion)
     public static final Duration FAST = Duration.millis(150);
     public static final Duration NORMAL = Duration.millis(220);
     public static final Duration SLOW = Duration.millis(300);
@@ -45,7 +38,7 @@ public final class Motion {
 
     private Motion() {}
 
-    // [F29-B03] Fade in while rising a few pixels; used for screens, cards and banners
+    // Fades a node in while sliding it upward slightly
     public static void enter(Node node) {
         enter(node, Duration.ZERO);
     }
@@ -66,14 +59,14 @@ public final class Motion {
         both.play();
     }
 
-    // [F29-B03] Enter a group one after another
+    // Plays the entrance animation on a list of nodes one after another
     public static void stagger(List<? extends Node> nodes) {
         for (int i = 0; i < nodes.size(); i++) {
             enter(nodes.get(i), STAGGER.multiply(i));
         }
     }
 
-    // [F29-B04] Raise a card slightly while the pointer is over it
+    // Slightly lifts a card while hovered
     public static void hoverLift(Node node) {
         if (!ENABLED) {
             return;
@@ -92,7 +85,7 @@ public final class Motion {
         });
     }
 
-    // [F29-B04] Shrink a button a little while it is pressed
+    // Scales a button down slightly while pressed
     public static void pressable(Node node) {
         if (!ENABLED) {
             return;
@@ -107,7 +100,7 @@ public final class Motion {
         });
     }
 
-    // [F29-B05] Short horizontal shake for rejected input (e.g. wrong password)
+    // Shakes a node horizontally to signal invalid input
     public static void shake(Node node) {
         if (!ENABLED) {
             return;
@@ -122,7 +115,7 @@ public final class Motion {
         shake.play();
     }
 
-    // [F29-B06] Animate a number label from one value to another
+    // Animates a numeric label smoothly from one value to another
     public static void countUp(Label label, long from, long to, LongFunction<String> format) {
         Timeline previous = (Timeline) label.getProperties().get("bd.countUp");
         if (previous != null) {
@@ -140,7 +133,7 @@ public final class Motion {
         timeline.play();
     }
 
-    // [F29-B07] Layered ocean waves that drift along the bottom of a region
+    // Creates three layered ocean waves that drift across the bottom of a container
     public static Pane waves() {
         Pane layer = new Pane();
         layer.setMinSize(0, 0);
@@ -151,13 +144,12 @@ public final class Motion {
         clip.heightProperty().bind(layer.heightProperty());
         layer.setClip(clip);
 
-        // [F29-B07] Back to front: slower, taller and fainter at the back
         TranslateTransition[] drift = {
                 wave(layer, "wave-back", 520, 150, 26, Duration.seconds(18), false),
                 wave(layer, "wave-mid", 420, 110, 20, Duration.seconds(13), true),
                 wave(layer, "wave-front", 340, 72, 14, Duration.seconds(9), false)
         };
-        // [F29-B07] Only run while the layer is on screen
+        // Pause waves when detached from the scene
         layer.sceneProperty().addListener((obs, old, scene) -> {
             for (TranslateTransition t : drift) {
                 if (scene != null && ENABLED) {
@@ -170,11 +162,11 @@ public final class Motion {
         return layer;
     }
 
-    // [F29-B07] One seamless sine-like band; shifting by one wavelength loops without a seam
+    // Builds one seamlessly looping wave band shifted by a single wavelength
     private static TranslateTransition wave(Pane layer, String styleClass, double wavelength,
                                             double height, double amplitude, Duration period, boolean reverse) {
-        int count = 12; // [F29-B07] Enough wavelengths to cover very wide windows plus one spare
-        double depth = 400; // [F29-B07] Fill below the crest so tall windows never show a gap
+        int count = 12;
+        double depth = 400;
         Path path = new Path();
         path.getElements().add(new MoveTo(0, amplitude));
         for (int i = 0; i < count; i++) {
