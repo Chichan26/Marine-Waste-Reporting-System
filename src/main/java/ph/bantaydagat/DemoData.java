@@ -1,15 +1,12 @@
-// FILE 18 of 28: src/main/java/ph/bantaydagat/DemoData.java
-// [F18-B01] Package and dependencies
 package ph.bantaydagat;
 
-import java.time.LocalDateTime; // [F18-B01] Timestamp the demo cleanup log
-import java.util.List; // [F18-B01] Fill the manager's new collections
+import java.time.LocalDateTime;
+import java.util.List;
 
+// Seeds default demo accounts and sample reports on first launch
 final class DemoData {
-    // [F18-B02] Utility constructor
     private DemoData() {}
 
-    // [F18-B03] Create the two demo accounts and seed reports
     static void seed(List<Report> reports, List<User> users) {
         CitizenUser citizen = new CitizenUser("citizen", "change-citizen-password");
         users.add(new AdminUser("admin", "change-admin-password"));
@@ -18,7 +15,6 @@ final class DemoData {
         addRemaining(reports, citizen.getId());
     }
 
-    // [F18-B04] Seed the first four reports
     private static void addActive(List<Report> reports, String citizen) {
         reports.add(example(13.75, 121.04, WasteCategory.PLASTIC, Severity.MEDIUM,
                 citizen, "Plastic bottles on the Batangas Bay shoreline.", Status.SUBMITTED));
@@ -30,7 +26,6 @@ final class DemoData {
                 citizen, "Glass fragments along the beach access.", Status.RESOLVED));
     }
 
-    // [F18-B05] Seed four more reports across categories and states
     private static void addRemaining(List<Report> reports, String citizen) {
         reports.add(example(14.62, 120.94, WasteCategory.ORGANIC, Severity.LOW,
                 null, "Food waste collecting near the harbor.", Status.UNDER_REVIEW));
@@ -42,7 +37,7 @@ final class DemoData {
                 null, "Loose fishing lines floating beside a pier.", Status.DISPATCHED));
     }
 
-    // [F18-B06] Construct a validated report and set its demo status
+    // Creates a validated sample report and sets its initial status
     private static Report example(double lat, double lon, WasteCategory category, Severity severity,
                                   String citizen, String description, Status status) {
         Report report = new TextReport(new Location(lat, lon), severity, citizen, category, description);
@@ -58,4 +53,3 @@ final class DemoData {
         return report;
     }
 }
-

@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- FILE 01 of 28: pom.xml -->
-<!-- [F01-B01] Maven project and artifact coordinates -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -9,14 +7,14 @@
     <artifactId>bantaydagat</artifactId>
     <version>1.0.0</version>
 
-    <!-- [F01-B02] Java release and JavaFX dependency version -->
+    <!-- Java 17 and JavaFX version settings -->
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>17.0.17</javafx.version>
     </properties>
 
-    <!-- [F01-B03] JavaFX controls, tables and charts -->
+    <!-- JavaFX UI controls -->
     <dependencies>
         <dependency>
             <groupId>org.openjfx</groupId>
@@ -25,7 +23,7 @@
         </dependency>
     </dependencies>
 
-    <!-- [F01-B04] Compile for Java 17 and point javafx:run to Main -->
+    <!-- Compiler and JavaFX run plugin -->
     <build>
         <plugins>
             <plugin>
@@ -38,7 +36,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>ph.bantaydagat.Main</mainClass> <!-- [F01-B04] JavaFX entry point -->
+                    <mainClass>ph.bantaydagat.Main</mainClass>
                 </configuration>
             </plugin>
         </plugins>

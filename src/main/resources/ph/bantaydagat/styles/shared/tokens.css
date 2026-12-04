@@ -1,19 +1,9 @@
-/* FILE: src/main/resources/ph/bantaydagat/styles/shared/tokens.css
- * BantayDagat "Ocean" design system. Loaded once by Main and applied to every view.
- *
- * Source of truth: design/design-tokens.json   Docs: docs/design-system.md
- *
- * JavaFX has no var(); "looked-up colors" declared on .root play that role.
- * Three layers, each referencing only the layer below it:
- *   1. Primitive  -bd-ocean-600        raw palette values (ONLY place hex lives)
- *   2. Semantic   -bd-color-primary    purpose aliases (change these to re-theme)
- *   3. Component  -bd-button-primary-bg per-component hooks
- * Rules below .root / .root.dark must use semantic/component tokens, never raw hex.
- *
- * Non-color scales (looked-up values only work for paints, so these are fixed values):
- *   Spacing  4 8 12 16 20 24 32
- *   Radius   sm 6 | md 8 | lg 10 | xl 12 | full 999
- *   Type     xs 11 | sm 12 | base 14 | md 15 | lg 16 | xl 18 | 2xl 22 | 3xl 24 | 4xl 30 | 5xl 40 (em relative to .root)
+/*
+ * BantayDagat "Ocean" theme tokens (loaded once by Main for all views).
+ * Layers:
+ *   1. Primitive  - raw hex palette values
+ *   2. Semantic   - theme aliases (overridden in .root.dark)
+ *   3. Component  - per-component color hooks
  */
 
 .root {

@@ -1,30 +1,28 @@
-// FILE 27 of 28: src/main/java/ph/bantaydagat/Main.java
-// [F27-B01] Package and dependencies
 package ph.bantaydagat;
 
-import java.io.IOException; // [F27-B01] Handle startup persistence failures
-import java.nio.file.Path; // [F27-B01] data.ser and uploads/ live in the working directory
-import java.util.ArrayList; // [F27-B01] Navigation entries for the session
-import java.util.List; // [F27-B01] Navigation entries for the session
-import javafx.application.Application; // [F27-B01] JavaFX application lifecycle
-import javafx.application.Platform; // [F27-B01] Exit after a startup failure
-import javafx.beans.property.BooleanProperty; // [F27-B01] Light / dark theme state
-import javafx.beans.property.SimpleBooleanProperty; // [F27-B01] Observable theme flag
-import javafx.geometry.Insets; // [F27-B01] Navigation bar spacing
-import javafx.geometry.Pos; // [F27-B01] Align the session header
-import javafx.scene.Node; // [F27-B01] Any view can be shown in the content area
-import javafx.scene.Scene; // [F27-B01] Window content
-import javafx.scene.control.Button; // [F27-B01] Sign out / return to login
-import javafx.scene.control.Label; // [F27-B01] Brand and session text
-import javafx.scene.control.ToggleButton; // [F27-B01] Sidebar navigation entries
-import javafx.scene.control.ToggleGroup; // [F27-B01] Only one active screen
-import javafx.scene.layout.BorderPane; // [F27-B01] App shell
-import javafx.scene.layout.HBox; // [F27-B01] Top bar and brand lockup
-import javafx.scene.layout.Priority; // [F27-B01] Expand spacers
-import javafx.scene.layout.Region; // [F27-B01] Spacers
-import javafx.scene.layout.StackPane; // [F27-B01] Brand icon container
-import javafx.scene.layout.VBox; // [F27-B01] Sidebar
-import javafx.stage.Stage; // [F27-B01] Desktop window
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import ph.bantaydagat.pages.AdminView;
 import ph.bantaydagat.pages.DashboardView;
 import ph.bantaydagat.pages.HotlinesView;
@@ -35,18 +33,17 @@ import ph.bantaydagat.shared.Icons;
 import ph.bantaydagat.shared.Motion;
 import ph.bantaydagat.shared.ViewSupport;
 
+// JavaFX entry point and main application shell
 public final class Main extends Application {
-    // [F27-B02] Shared app state and root layout
     private final BorderPane root = new BorderPane();
     private final BooleanProperty darkMode = new SimpleBooleanProperty(false);
     private Label topBarTitle;
     private IncidentManager manager;
     private AuthService auth;
 
-    // [F27-B02] A sidebar entry, its icon and the screen it opens
     private record NavItem(String label, String icon, Node view) {}
 
-    // [F27-B03] Startup, persistence load and first screen
+    // Loads saved data, wires theme toggling, and shows the login screen
     @Override
     public void start(Stage stage) {
         try {
@@ -62,7 +59,7 @@ public final class Main extends Application {
         showWindow(stage);
     }
 
-    // [F27-B04] Configure and display the window with the ocean theme
+    // Configures the main window and loads all CSS stylesheets in order
     private void showWindow(Stage stage) {
         stage.setTitle("BantayDagat: Marine Waste Reporting & Incident Management System");
         stage.setMinWidth(980);
@@ -73,20 +70,19 @@ public final class Main extends Application {
                 "styles/shared/reports.css", "styles/pages/login.css", "styles/pages/dashboard.css",
                 "styles/pages/admin.css", "styles/pages/report-form.css", "styles/pages/my-reports.css",
                 "styles/pages/hotlines.css"}) {
-            scene.getStylesheets().add(Main.class.getResource(sheet).toExternalForm()); // [F27-B04] Theme
+            scene.getStylesheets().add(Main.class.getResource(sheet).toExternalForm());
         }
-        stage.setScene(scene); // [F27-B04] Attach the app layout to the window
-        stage.show(); // [F27-B04] A Stage must be shown to display its Scene
+        stage.setScene(scene);
+        stage.show();
     }
 
-    // [F27-B05] Connect login and anonymous entry to session navigation
     private void showLogin() {
         root.setTop(null);
         root.setLeft(null);
-        root.setCenter(new LoginView(auth, darkMode, this::showSession, () -> showSession(null))); // [F27-B05]
+        root.setCenter(new LoginView(auth, darkMode, this::showSession, () -> showSession(null)));
     }
 
-    // [F27-B06] Use role permissions to select the right screens
+    // Builds the navigation items and shell layout based on the signed-in user's role
     private void showSession(User user) {
         List<NavItem> items = new ArrayList<>();
         String role;
@@ -105,7 +101,6 @@ public final class Main extends Application {
         root.setLeft(sidebar(items, role));
     }
 
-    // [F27-B07] Admin screens share the same manager and dashboard refresh
     private void addAdminItems(List<NavItem> items) {
         DashboardView dashboard = new DashboardView(manager);
         items.add(new NavItem("Dashboard", Icons.DASHBOARD, dashboard));
@@ -113,7 +108,6 @@ public final class Main extends Application {
         items.add(hotlines());
     }
 
-    // [F27-B08] Registered users can submit and see their own history
     private void addCitizenItems(List<NavItem> items, User user) {
         MyReportsView history = new MyReportsView(manager, user.getId());
         if (user.getPermissions().contains(User.REPORT)) {
@@ -126,13 +120,12 @@ public final class Main extends Application {
         items.add(hotlines());
     }
 
-    // [F27-B08] Every role can reach the emergency directory
     private NavItem hotlines() {
         return new NavItem("Hotlines", Icons.PHONE,
                 new HotlinesView(new HotlinesDirectory(), getHostServices()::showDocument));
     }
 
-    // [F27-B09] Header with the active screen title, theme switch, session identity and sign-out
+    // Builds the top header bar with screen title, theme toggle, user badge, and sign-out
     private HBox topBar(User user, String role) {
         topBarTitle = ViewSupport.styled(new Label("BantayDagat"), "top-bar-title");
         Label subtitle = ViewSupport.styled(new Label("Marine Waste Reporting & Incident Management"),
@@ -155,7 +148,7 @@ public final class Main extends Application {
         return bar;
     }
 
-    // [F27-B10] Sidebar that swaps the centre screen
+    // Builds the left navigation sidebar and selects the first screen
     private VBox sidebar(List<NavItem> items, String role) {
         StackPane mark = ViewSupport.styled(new StackPane(Icons.of(Icons.WAVE_EMBLEM, 22, "icon-brand")),
                 "brand-mark");
@@ -176,9 +169,10 @@ public final class Main extends Application {
             button.setOnAction(event -> showScreen(item.label(), item.view()));
             nav.getChildren().add(button);
         }
+        // Prevent deselecting the active navigation button
         group.selectedToggleProperty().addListener((obs, old, now) -> {
             if (now == null && old != null) {
-                old.setSelected(true); // [F27-B10] Keep one screen selected
+                old.setSelected(true);
             }
         });
         if (!group.getToggles().isEmpty()) {
@@ -199,7 +193,7 @@ public final class Main extends Application {
         return nav;
     }
 
-    // [F27-B10] Swap the centre screen with a short fade-and-rise (skipped if already shown)
+    // Switches the active view with a brief entrance animation
     private void showScreen(String title, Node view) {
         if (topBarTitle != null) {
             topBarTitle.setText(title);
@@ -211,8 +205,7 @@ public final class Main extends Application {
         Motion.enter(view);
     }
 
-    // [F27-B11] Java entry point used by Maven
     public static void main(String[] args) {
-        launch(args); // [F27-B11] Start the JavaFX runtime
+        launch(args);
     }
 }

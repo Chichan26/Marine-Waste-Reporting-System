@@ -1,23 +1,21 @@
-// FILE 23 of 28: src/main/java/ph/bantaydagat/pages/MyReportsView.java
-// [F23-B01] Package and dependencies
 package ph.bantaydagat.pages;
 
-import java.util.Comparator; // [F23-B01] Most recent reports first
-import java.util.List; // [F23-B01] Citizen's report snapshot
-import javafx.scene.control.Label; // [F23-B01] Summary stat values
-import javafx.scene.control.SplitPane; // [F23-B01] Table beside details
-import javafx.scene.control.TableView; // [F23-B01] Citizen history
-import javafx.scene.layout.HBox; // [F23-B01] Summary stat strip
-import javafx.scene.layout.Priority; // [F23-B01] Expand with the window
-import javafx.scene.layout.VBox; // [F23-B01] History layout
+import java.util.Comparator;
+import java.util.List;
+import javafx.scene.control.Label;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.TableView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import ph.bantaydagat.IncidentManager;
 import ph.bantaydagat.Report;
 import ph.bantaydagat.Status;
 import ph.bantaydagat.shared.ReportDetailsCard;
 import ph.bantaydagat.shared.ViewSupport;
 
+// Read-only history of reports submitted by the signed-in citizen
 public final class MyReportsView extends VBox {
-    // [F23-B02] Session, summary counts and report table
     private final IncidentManager manager;
     private final String citizenId;
     private final TableView<Report> table = ViewSupport.reportTable();
@@ -26,13 +24,12 @@ public final class MyReportsView extends VBox {
     private final Label activeCount = ViewSupport.styled(new Label("0"), "stat-chip-value");
     private final Label resolvedCount = ViewSupport.styled(new Label("0"), "stat-chip-value");
 
-    // [F23-B03] Build a read-only history for the signed-in citizen
     public MyReportsView(IncidentManager manager, String citizenId) {
         this.manager = manager;
         this.citizenId = citizenId;
         this.details = new ReportDetailsCard(manager);
         table.getSelectionModel().selectedItemProperty().addListener((obs, previous, current) ->
-                details.show(current)); // [F23-B05] Bind selected row
+                details.show(current));
         HBox stats = new HBox(12,
                 statChip("SUBMITTED", totalCount),
                 statChip("IN PROGRESS", activeCount),
@@ -54,7 +51,7 @@ public final class MyReportsView extends VBox {
         return chip;
     }
 
-    // [F23-B04] Load only the citizen's reports and update summary counts
+    // Reloads the citizen's reports (newest first) and updates summary counts
     public void refresh() {
         List<Report> mine = manager.reportsByReporter(citizenId).stream()
                 .sorted(Comparator.comparing(Report::getTimestamp).reversed()).toList();

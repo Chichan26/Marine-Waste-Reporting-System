@@ -1,23 +1,21 @@
-// FILE 25 of 28: src/main/java/ph/bantaydagat/pages/DashboardView.java
-// [F25-B01] Package and dependencies
 package ph.bantaydagat.pages;
 
-import java.util.List; // [F25-B01] Snapshot of all reports
-import javafx.geometry.Pos; // [F25-B01] Align KPI dot and label
-import javafx.scene.Node; // [F25-B01] Attach tooltips to chart nodes
-import javafx.scene.chart.BarChart; // [F25-B01] Counts per category
-import javafx.scene.chart.CategoryAxis; // [F25-B01] Waste categories along the bottom
-import javafx.scene.chart.NumberAxis; // [F25-B01] Count axis
-import javafx.scene.chart.PieChart; // [F25-B01] Active versus resolved
-import javafx.scene.chart.XYChart; // [F25-B01] Bar data series
-import javafx.scene.control.Label; // [F25-B01] KPI values
-import javafx.scene.control.ScrollPane; // [F25-B01] Small windows
-import javafx.scene.control.Tooltip; // [F25-B01] Chart hover tooltips
-import javafx.scene.layout.HBox; // [F25-B01] Side-by-side cards
-import javafx.scene.layout.Priority; // [F25-B01] Resize with the window
-import javafx.scene.layout.Region; // [F25-B01] Colored KPI dot
-import javafx.scene.layout.VBox; // [F25-B01] Dashboard layout
-import javafx.util.Duration; // [F25-B01] Snappy tooltip delay
+import java.util.List;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import ph.bantaydagat.IncidentManager;
 import ph.bantaydagat.Report;
 import ph.bantaydagat.Severity;
@@ -26,20 +24,19 @@ import ph.bantaydagat.WasteCategory;
 import ph.bantaydagat.shared.Motion;
 import ph.bantaydagat.shared.ViewSupport;
 
+// Admin overview with KPI summary cards, active/resolved pie chart, and category bar chart
 public final class DashboardView extends ScrollPane {
-    // [F25-B02] Read-only manager, KPI labels and reusable charts
     private final IncidentManager manager;
     private final Label total = kpiValue();
     private final Label active = kpiValue();
     private final Label critical = kpiValue();
     private final Label resolvedRate = kpiValue();
-    private final long[] kpiShown = new long[4]; // [F25-B02] Values currently on screen (count-up start)
-    private final long[] kpiTarget = new long[4]; // [F25-B02] Latest values (count-up end)
-    private boolean noReports; // [F25-B02] Resolution rate shows a dash when there is no data
+    private final long[] kpiShown = new long[4];
+    private final long[] kpiTarget = new long[4];
+    private boolean noReports;
     private final PieChart statusChart = new PieChart();
     private final BarChart<String, Number> categoryChart = new BarChart<>(new CategoryAxis(), new NumberAxis());
 
-    // [F25-B03] KPI row above two chart cards
     public DashboardView(IncidentManager manager) {
         this.manager = manager;
         configureCharts();
@@ -61,7 +58,7 @@ public final class DashboardView extends ScrollPane {
         setFitToWidth(true);
         getStyleClass().add("transparent-scroll");
         refresh();
-        // [F25-B03] Replay the KPI count-up every time the dashboard is opened
+        // Replay the KPI count-up whenever the dashboard becomes visible
         sceneProperty().addListener((obs, old, scene) -> {
             if (scene != null) {
                 animateKpis(true);
@@ -69,7 +66,6 @@ public final class DashboardView extends ScrollPane {
         });
     }
 
-    // [F25-B04] Configure charts and disable animation during updates
     private void configureCharts() {
         statusChart.setAnimated(false);
         statusChart.setLabelsVisible(false);
@@ -83,7 +79,6 @@ public final class DashboardView extends ScrollPane {
         categoryChart.setPrefHeight(310);
     }
 
-    // [F25-B04] Card wrapper with consistent typography for each chart
     private VBox chartCard(String title, String subtitle, Node chart) {
         Label sub = ViewSupport.styled(new Label(subtitle), "kpi-caption");
         VBox header = new VBox(2, ViewSupport.sectionTitle(title), sub);
@@ -92,7 +87,6 @@ public final class DashboardView extends ScrollPane {
         return card;
     }
 
-    // [F25-B04] One summary tile with status dot and contextual caption
     private VBox kpiCard(String label, String caption, Label value, String accent) {
         Region dot = ViewSupport.styled(new Region(), "kpi-dot");
         dot.getStyleClass().add("kpi-dot-" + accent);
@@ -102,26 +96,24 @@ public final class DashboardView extends ScrollPane {
         VBox card = ViewSupport.card(topRow, value, note);
         card.setSpacing(5);
         card.getStyleClass().addAll("kpi-card", "card-interactive", "kpi-accent-" + accent);
-        Motion.hoverLift(card); // [F25-B04] Gentle lift on hover
+        Motion.hoverLift(card);
         card.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(card, Priority.ALWAYS);
         return card;
     }
 
-    // [F25-B04] Large number label
     private static Label kpiValue() {
         return ViewSupport.styled(new Label("0"), "kpi-value");
     }
 
-    // [F25-B05] Refresh KPIs and charts from the same snapshot
+    // Recomputes all KPIs and charts from the latest report snapshot
     public void refresh() {
         List<Report> reports = manager.getReports();
         updateKpis(reports);
         updateStatusChart(reports);
-        updateCategoryChart(reports); // [F25-B05] Apply the same report data to the bar chart
+        updateCategoryChart(reports);
     }
 
-    // [F25-B05] Headline numbers
     private void updateKpis(List<Report> reports) {
         long resolved = reports.stream().filter(report -> report.getStatus() == Status.RESOLVED).count();
         long criticalOpen = reports.stream().filter(report -> report.getStatus() != Status.RESOLVED
@@ -134,7 +126,6 @@ public final class DashboardView extends ScrollPane {
         animateKpis(false);
     }
 
-    // [F25-B05] Count each KPI up to its target, from zero or from the value already shown
     private void animateKpis(boolean fromZero) {
         Label[] labels = {total, active, critical, resolvedRate};
         for (int i = 0; i < labels.length; i++) {
@@ -148,7 +139,6 @@ public final class DashboardView extends ScrollPane {
         }
     }
 
-    // [F25-B06] Count all unresolved statuses as active
     private void updateStatusChart(List<Report> reports) {
         long resolved = reports.stream().filter(report -> report.getStatus() == Status.RESOLVED).count();
         long open = reports.size() - resolved;
@@ -165,7 +155,6 @@ public final class DashboardView extends ScrollPane {
         return label + ": " + count + " (" + pct + "%)";
     }
 
-    // [F25-B07] Count every waste category, including categories with zero reports
     private void updateCategoryChart(List<Report> reports) {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         for (WasteCategory category : WasteCategory.values()) {
